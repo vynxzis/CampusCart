@@ -199,3 +199,13 @@ footer { background: #17365d; color: #e7efff; padding: 28px 24px; }
 .modal-actions { display: flex; gap: 9px; flex-wrap: wrap; }
 @media (max-width: 850px) { .navlinks { gap: 8px; } .nav-action { padding: 9px; } .messaging-layout { grid-template-columns: 230px 1fr; } }
 @media (max-width: 650px) { .app-view { padding: 40px 18px; } .app-view-head { align-items: flex-start; flex-direction: column; } .form-grid { grid-template-columns: 1fr; } .form-grid .wide { grid-column: auto; } .messaging-layout { grid-template-columns: 1fr; } .conversation-list { border-right: 0; border-bottom: 1px solid var(--line); } .chat-messages { min-height: 260px; } .seller-product { flex-wrap: wrap; } .seller-product-info { min-width: calc(100% - 85px); } .dashboard-stats { flex-wrap: wrap; } .navlinks a { display: none; } .nav-action { font-size: 10px; padding: 8px; } }
+/* CampusCart product visibility fix */
+#products .product {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+}
+
+#products .product:hover {
+  transform: translateY(-5px) !important;
+}
