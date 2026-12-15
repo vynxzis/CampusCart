@@ -1,4 +1,3 @@
-// Products are loaded from Firestore. No sample products are preloaded.
 let activeCategory = "All";
 const cart = {};
 const peso = amount => "₱" + Number(amount || 0).toFixed(2);
@@ -44,6 +43,7 @@ function renderProducts() {
   productsElement.querySelectorAll("[data-details]").forEach(button => button.addEventListener("click", () => openProductDetails(button.dataset.details)));
 }
 
+
 async function openProductDetails(id) {
   const product = findProduct(id);
   if (!product) return;
@@ -52,22 +52,16 @@ async function openProductDetails(id) {
   productModal.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
 
-  modalContent.innerHTML = `
-    <p class="empty">Loading product and seller information...</p>
-  `;
+  modalContent.innerHTML = '<p class="empty">Loading product and seller information...</p>';
 
   let seller = null;
 
   if (product.ownerId && firebaseReady()) {
     try {
-      const sellerDoc = await ccDb
-        .collection("users")
-        .doc(product.ownerId)
-        .get();
+      const sellerDoc = await ccDb.collection("users").doc(product.ownerId).get();
 
       if (sellerDoc.exists) {
         const sellerData = sellerDoc.data();
-
         if (sellerData.role === "seller") {
           seller = sellerData;
         }
@@ -77,17 +71,8 @@ async function openProductDetails(id) {
     }
   }
 
- <div class="seller-byline">
-  <strong>Seller Information</strong>
-  <p>Name: ${safeText(seller?.name || "Unavailable")}</p>
-  <p>Program: ${safeText(seller?.program || "Not provided")}</p>
-  <p>Section: ${safeText(seller?.section || "Not provided")}</p>
-</div>
-
-  const canMessage =
-    seller &&
-    currentUser &&
-    product.ownerId !== currentUser.uid;
+  const sellerName = seller?.name || "Unavailable";
+  const canMessage = seller && currentUser && product.ownerId !== currentUser.uid;
 
   modalContent.innerHTML = `
     <img
@@ -97,28 +82,20 @@ async function openProductDetails(id) {
     >
 
     <div class="modal-details">
-      <div class="product-type">
-        ${safeText(product.category)}
-      </div>
-
+      <div class="product-type">${safeText(product.category)}</div>
       <h2>${safeText(product.name)}</h2>
-
-      <div class="modal-price">
-        ${peso(Number(product.price))}
-      </div>
-
+      <div class="modal-price">${peso(Number(product.price))}</div>
       <p>${safeText(product.description)}</p>
 
       <div class="seller-byline">
-        <strong>Seller:</strong>
-        ${safeText(sellerName)}
+        <strong>Seller Information</strong>
+        <p>Name: ${safeText(sellerName)}</p>
+        <p>Program: ${safeText(seller?.program || "Not provided")}</p>
+        <p>Section: ${safeText(seller?.section || "Not provided")}</p>
       </div>
 
       <div class="modal-actions">
-        <button class="primary" id="modalAddToCart">
-          Add to cart
-        </button>
-
+        <button class="primary" id="modalAddToCart">Add to cart</button>
         ${
           canMessage
             ? '<button class="secondary-btn" id="messageSellerBtn">Message Seller</button>'
@@ -132,6 +109,18 @@ async function openProductDetails(id) {
     addToCart(id);
     closeProductDetails();
   });
+
+  if ($("messageSellerBtn")) {
+    $("messageSellerBtn").addEventListener("click", async () => {
+      await startConversation({
+        ...product,
+        ownerName: sellerName
+      });
+      closeProductDetails();
+    });
+  }
+}
+
 
   if ($("messageSellerBtn")) {
     $("messageSellerBtn").addEventListener("click", async () => {
