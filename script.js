@@ -15,8 +15,7 @@ function firebaseReady() {
   return Boolean(
     window.campusCartFirebaseReady &&
     window.ccAuth &&
-    window.ccDb &&
-    window.ccStorage
+    window.ccDb
   );
 }
 function safeText(value) { return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[char])); }
@@ -155,8 +154,14 @@ function showView(view) {
   if (view === "seller") renderSellerProducts();
   if (view === "messages") loadConversations();
 }
+
 function openAuth(mode = "login") {
-  
+  authMode = mode;
+  $("authNote").textContent = "";
+  $("authBackdrop").hidden = false;
+  updateAuthForm();
+}
+
 function updateAuthForm() {
   const registering = authMode === "register";
 
@@ -191,6 +196,11 @@ function updateAuthForm() {
     updateAuthForm();
   });
 }
+
+function closeAuth() {
+  $("authBackdrop").hidden = true;
+}
+
 
 function closeAuth() { $("authBackdrop").hidden = true; }
 function updateAuthForm() {
