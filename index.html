@@ -131,7 +131,22 @@
       <div class="eyebrow">Welcome to CampusCart</div><h2 id="authTitle">Login to your account</h2>
       <p class="auth-intro">Use your account to message sellers and manage your products.</p>
       <form id="authForm">
-        <label id="authNameWrap" hidden>Full name<input id="authName" maxlength="80" placeholder="Your name"></label>
+        
+<label id="authNameWrap" hidden>
+  Full name
+  <input id="authName" maxlength="80" placeholder="Your name">
+</label>
+
+<label id="authProgramWrap" hidden>
+  Program
+  <input id="authProgram" maxlength="50" placeholder="e.g. BSIT">
+</label>
+
+<label id="authSectionWrap" hidden>
+  Section
+  <input id="authSection" maxlength="30" placeholder="e.g. 2B">
+</label>
+
         <label>Email address<input id="authEmail" type="email" required autocomplete="email" placeholder="you@example.com"></label>
         <label>Password<input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></label>
         <label id="authRoleWrap" hidden>Account type<select id="authRole"><option value="buyer">Buyer / Student</option><option value="seller">Seller</option></select></label>
