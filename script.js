@@ -138,23 +138,144 @@ function renderSellerProducts() {
   $("sellerProducts").querySelectorAll("[data-edit]").forEach(btn => btn.addEventListener("click", () => editProduct(btn.dataset.edit)));
   $("sellerProducts").querySelectorAll("[data-delete]").forEach(btn => btn.addEventListener("click", () => deleteProduct(btn.dataset.delete)));
 }
+
+function showImagePreview(src) {
+  const preview = $("productImagePreview");
+  preview.src = src || "";
+  preview.hidden = !src;
+}
+
 function editProduct(id) {
-  const p = liveProducts.find(item => item.id === id && item.ownerId === currentUser?.uid); if (!p) return;
-  $("editProductId").value = p.id; $("productName").value = p.name || ""; $("productCategory").value = p.category || "Books"; $("productPrice").value = p.price || ""; $("productImage").value = p.image || ""; $("productDescription").value = p.description || "";
-  $("productFormTitle").textContent = "Edit product"; $("saveProductBtn").textContent = "Update product"; $("cancelEditProduct").hidden = false; $("productForm").scrollIntoView({behavior:"smooth"});
+  const p = liveProducts.find(
+    item => item.id === id && item.ownerId === currentUser?.uid
+  );
+
+  if (!p) return;
+
+  $("editProductId").value = p.id;
+  $("productName").value = p.name || "";
+  $("productCategory").value = p.category || "Books";
+  $("productPrice").value = p.price || "";
+  $("productDescription").value = p.description || "";
+
+  $("productImageFile").value = "";
+  showImagePreview(p.image || "");
+
+  $("productFormTitle").textContent = "Edit product";
+  $("saveProductBtn").textContent = "Update product";
+  $("cancelEditProduct").hidden = false;
+  $("productForm").scrollIntoView({ behavior: "smooth" });
 }
-function resetProductForm() { $("productForm").reset(); $("editProductId").value = ""; $("productFormTitle").textContent = "Add a product"; $("saveProductBtn").textContent = "Save product"; $("cancelEditProduct").hidden = true; }
+
+function resetProductForm() {
+  $("productForm").reset();
+  $("editProductId").value = "";
+  showImagePreview("");
+
+  $("productFormTitle").textContent = "Add a product";
+  $("saveProductBtn").textContent = "Save product";
+  $("cancelEditProduct").hidden = true;
+}
+
+$("productImageFile").addEventListener("change", function () {
+  const file = this.files[0];
+
+  if (!file) {
+    showImagePreview("");
+    return;
+  }
+
+  if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+    showNotice("Please select a JPG, PNG, WEBP, or GIF image.");
+    this.value = "";
+    showImagePreview("");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    showNotice("Image must not exceed 5 MB.");
+    this.value = "";
+    showImagePreview("");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = event => showImagePreview(event.target.result);
+  reader.readAsDataURL(file);
+});
+
 async function saveProduct(event) {
-  event.preventDefault(); if (!requireSeller() || !firebaseReady()) return;
+  event.preventDefault();
+
+  if (!requireSeller() || !firebaseReady()) return;
+
   const id = $("editProductId").value;
-  const data = { name:$("productName").value.trim(), category:$("productCategory").value, price:Number($("productPrice").value), image:$("productImage").value.trim(), description:$("productDescription").value.trim(), ownerId:currentUser.uid, ownerName:currentProfile.name || currentUser.email, updatedAt:firebase.firestore.FieldValue.serverTimestamp() };
-  if (!data.name || !data.description || !Number.isFinite(data.price) || data.price <= 0) { showNotice("Please enter valid product details."); return; }
+  const file = $("productImageFile").files[0];
+  const existingProduct = id
+    ? liveProducts.find(item => item.id === id)
+    : null;
+
+  const data = {
+    name: $("productName").value.trim(),
+    category: $("productCategory").value,
+    price: Number($("productPrice").value),
+    description: $("productDescription").value.trim(),
+    ownerId: currentUser.uid,
+    ownerName: currentProfile.name || currentUser.email,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  if (!data.name || !data.description || !Number.isFinite(data.price) || data.price <= 0) {
+    showNotice("Please enter valid product details.");
+    return;
+  }
+
+  if (!file && !existingProduct) {
+    showNotice("Please choose a product picture.");
+    return;
+  }
+
   try {
-    if (id) await ccDb.collection("products").doc(id).update(data);
-    else await ccDb.collection("products").add({...data, createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    resetProductForm(); showNotice(id ? "Product updated." : "Product published.");
-  } catch (error) { console.error(error); showNotice("Could not save product. Check Firestore rules."); }
+    let imageUrl = existingProduct?.image || "";
+
+    if (file) {
+      if (!window.ccStorage) {
+        showNotice("Firebase Storage is not configured yet.");
+        return;
+      }
+
+      const extension = file.name.split(".").pop().toLowerCase();
+      const imagePath = `products/${currentUser.uid}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+
+      const imageRef = window.ccStorage.ref().child(imagePath);
+
+      await imageRef.put(file);
+      imageUrl = await imageRef.getDownloadURL();
+
+      data.imagePath = imagePath;
+    }
+
+    data.image = imageUrl;
+
+    if (id) {
+      await ccDb.collection("products").doc(id).update(data);
+    } else {
+      await ccDb.collection("products").add({
+        ...data,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+
+    resetProductForm();
+    showNotice(id ? "Product updated." : "Product published.");
+
+  } catch (error) {
+    console.error(error);
+    showNotice("Could not save product. Check Firebase Storage and Firestore rules.");
+  }
 }
+
 async function deleteProduct(id) {
   if (!requireSeller() || !confirm("Delete this product listing?")) return;
   try { await ccDb.collection("products").doc(id).delete(); showNotice("Product deleted."); }
