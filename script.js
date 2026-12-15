@@ -43,17 +43,103 @@ function renderProducts() {
   productsElement.querySelectorAll("[data-add]").forEach(button => button.addEventListener("click", () => addToCart(button.dataset.add)));
   productsElement.querySelectorAll("[data-details]").forEach(button => button.addEventListener("click", () => openProductDetails(button.dataset.details)));
 }
-function findProduct(id) { return allProducts().find(item => String(item.id) === String(id)); }
-function openProductDetails(id) {
-  const product = findProduct(id); if (!product) return;
-  const sellerAction = product.ownerId && (!currentUser || product.ownerId !== currentUser.uid)
-    ? `<button class="secondary-btn" id="messageSellerBtn">Message seller</button>` : "";
-  modalContent.innerHTML = `<img class="modal-image" src="${safeText(product.image || "https://placehold.co/700x500/e8efe9/536159?text=Product+Image")}" alt="${safeText(product.name)}" onerror="this.src='https://placehold.co/700x500/e8efe9/536159?text=Product+Image'">
-    <div class="modal-details"><div class="product-type">${safeText(product.category)}</div><h2 id="modalTitle">${safeText(product.name)}</h2><div class="modal-price">${peso(Number(product.price))}</div><p>${safeText(product.description)}</p><div class="modal-actions"><button class="primary" id="modalAddToCart">Add to cart</button>${sellerAction}</div><p class="seller-byline">${product.ownerName ? `Seller: ${safeText(product.ownerName)}` : ""}</p></div>`;
-  productModal.classList.add("active"); productModal.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden";
-  $("modalAddToCart").addEventListener("click", () => { addToCart(id); closeProductDetails(); });
-  if ($( "messageSellerBtn")) $("messageSellerBtn").addEventListener("click", async () => { await startConversation(product); closeProductDetails(); });
+
+async function openProductDetails(id) {
+  const product = findProduct(id);
+  if (!product) return;
+
+  productModal.classList.add("active");
+  productModal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+
+  modalContent.innerHTML = `
+    <p class="empty">Loading product and seller information...</p>
+  `;
+
+  let seller = null;
+
+  if (product.ownerId && firebaseReady()) {
+    try {
+      const sellerDoc = await ccDb
+        .collection("users")
+        .doc(product.ownerId)
+        .get();
+
+      if (sellerDoc.exists) {
+        const sellerData = sellerDoc.data();
+
+        if (sellerData.role === "seller") {
+          seller = sellerData;
+        }
+      }
+    } catch (error) {
+      console.error("Seller information error:", error);
+    }
+  }
+
+  const sellerName = seller?.name || "Seller information unavailable";
+
+  const canMessage =
+    seller &&
+    currentUser &&
+    product.ownerId !== currentUser.uid;
+
+  modalContent.innerHTML = `
+    <img
+      class="modal-image"
+      src="${safeText(product.image || "https://placehold.co/700x500?text=Product+Image")}"
+      alt="${safeText(product.name)}"
+    >
+
+    <div class="modal-details">
+      <div class="product-type">
+        ${safeText(product.category)}
+      </div>
+
+      <h2>${safeText(product.name)}</h2>
+
+      <div class="modal-price">
+        ${peso(Number(product.price))}
+      </div>
+
+      <p>${safeText(product.description)}</p>
+
+      <div class="seller-byline">
+        <strong>Seller:</strong>
+        ${safeText(sellerName)}
+      </div>
+
+      <div class="modal-actions">
+        <button class="primary" id="modalAddToCart">
+          Add to cart
+        </button>
+
+        ${
+          canMessage
+            ? '<button class="secondary-btn" id="messageSellerBtn">Message Seller</button>'
+            : ''
+        }
+      </div>
+    </div>
+  `;
+
+  $("modalAddToCart").addEventListener("click", () => {
+    addToCart(id);
+    closeProductDetails();
+  });
+
+  if ($("messageSellerBtn")) {
+    $("messageSellerBtn").addEventListener("click", async () => {
+      await startConversation({
+        ...product,
+        ownerName: sellerName
+      });
+
+      closeProductDetails();
+    });
+  }
 }
+
 function closeProductDetails() { productModal.classList.remove("active"); productModal.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; }
 function addToCart(id) { const product = findProduct(id); if (!product) return; cart[id] = (cart[id] || 0) + 1; renderCart(); showNotice("Added to your cart"); }
 function renderCart() {
