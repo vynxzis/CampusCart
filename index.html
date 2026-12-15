@@ -71,7 +71,23 @@
         <label>Product name<input id="productName" required maxlength="90" placeholder="e.g. Scientific Calculator"></label>
         <label>Category<select id="productCategory" required><option>Books</option><option>Gadgets</option><option>School Supplies</option><option>Clothing</option><option>Accessories</option></select></label>
         <label>Price (₱)<input id="productPrice" type="number" min="1" step="0.01" required placeholder="250"></label>
-        <label>Photo URL (optional)<input id="productImage" type="url" placeholder="https://..."></label>
+        <label class="wide product-upload-field">
+  Product Picture
+  <input
+    type="file"
+    id="productImageFile"
+    accept="image/png,image/jpeg,image/webp,image/gif"
+  >
+  <small class="product-upload-help">
+    Choose a picture from your device. Maximum size: 5 MB.
+  </small>
+  <img
+    id="productImagePreview"
+    class="product-image-preview"
+    alt="Product picture preview"
+    hidden
+  >
+</label>
         <label class="wide">Description<textarea id="productDescription" rows="3" maxlength="1000" placeholder="Describe your product..." required></textarea></label>
       </div>
       <div class="form-actions"><button class="primary" type="submit" id="saveProductBtn">Save product</button><button class="secondary-btn" type="button" id="cancelEditProduct" hidden>Cancel edit</button></div>
