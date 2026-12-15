@@ -12,7 +12,14 @@ function showNotice(message) {
   const toast = $("toast"); toast.textContent = message; toast.classList.add("show");
   clearTimeout(window.ccToastTimer); window.ccToastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
 }
-function firebaseReady() { return Boolean(window.campusCartFirebaseReady && window.ccAuth && window.ccDb); }
+function firebaseReady() {
+  return Boolean(
+    window.campusCartFirebaseReady &&
+    window.ccAuth &&
+    window.ccDb &&
+    window.ccStorage
+  );
+}
 function safeText(value) { return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[char])); }
 function allProducts() { return [...liveProducts]; }
 function renderFilters() {
