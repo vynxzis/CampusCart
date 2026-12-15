@@ -18,8 +18,14 @@ function firebaseReady() {
     window.ccDb
   );
 }
-function safeText(value) { return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[char])); }
-function allProducts() { return [...liveProducts]; }
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[char]));
+}
+
+function allProducts() {
+  return [...liveProducts];
+}
+
 function findProduct(id) {
   return allProducts().find(product => String(product.id) === String(id));
 }
