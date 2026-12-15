@@ -38,8 +38,22 @@ header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.94
 .filter { border: 1px solid var(--line); background: #fff; color: #52627a; border-radius: 7px; padding: 10px 14px; font-size: 13px; }
 .filter.active { background: var(--green); border-color: var(--green); color: #fff; }
 .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-.product { border: 1px solid var(--line); border-radius: 11px; overflow: hidden; background: #fff; transition: transform .25s, box-shadow .25s, opacity .4s; opacity: 0; transform: translateY(15px); }
-.product.visible { opacity: 1; transform: translateY(0); }
+.product {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+  background: #fff;
+  transition: transform .25s, box-shadow .25s;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.product.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
 .product:hover { transform: translateY(-5px); box-shadow: 0 14px 30px #17365d12; }
 .product-art { height: 174px; background: var(--paper); display: grid; place-items: center; font-size: 68px; }
 .product-info { padding: 16px; }
