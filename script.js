@@ -70,7 +70,7 @@ async function openProductDetails(id) {
 
   if (product.ownerId && firebaseReady()) {
     try {
-      const sellerDoc = await ccDb.collection("users").doc(product.ownerId).get();
+      const sellerDoc = await ccDb.collection("sellerProfiles").doc(product.ownerId).get();
 
       if (sellerDoc.exists) {
         const sellerData = sellerDoc.data();
