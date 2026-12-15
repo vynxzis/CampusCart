@@ -42,8 +42,12 @@ function renderProducts() {
       <div class="product-bottom"><span class="price">${peso(Number(product.price))}</span><button class="add" data-add="${safeText(product.id)}">Add to cart</button></div></div>
     </article>`).join("") : '<div class="empty">No products found. Try another search or category.</div>';
   productsElement.querySelectorAll("[data-add]").forEach(button => button.addEventListener("click", () => addToCart(button.dataset.add)));
-  productsElement.querySelectorAll("[data-details]").forEach(button => button.addEventListener("click", () => openProductDetails(button.dataset.details)));
-}
+ productsElement.querySelectorAll("[data-details]").forEach(button => {
+  button.addEventListener("click", () => {
+    const id = button.getAttribute("data-details");
+    openProductDetails(id);
+  });
+});
 
 
 async function openProductDetails(id) {
