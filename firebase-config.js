@@ -14,4 +14,5 @@ firebase.initializeApp(firebaseConfig);
 
 window.ccAuth = firebase.auth();
 window.ccDb = firebase.firestore();
+window.ccStorage = firebase.storage();
 window.campusCartFirebaseReady = true;
