@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CAMPUS CART — a simple, student-friendly campus essentials store.">
+  <title>CAMPUS CART | Student Essentials</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="topline">A marketplace made for students&nbsp; • &nbsp;Buy, sell, and connect on campus</div>
+  <header>
+    <nav class="nav">
+      <a class="logo" href="#">CAMPUS <span>CART</span></a>
+      <div class="navlinks">
+        <a href="#shop" id="shopLink">Shop</a><a href="#about">About</a>
+        <button class="nav-action" id="messagesNav">Messages</button>
+        <button class="nav-action" id="sellerNav">Seller Dashboard</button>
+        <button class="nav-action" id="accountNav">Login / Register</button>
+        <button class="cartbtn" id="openCart">Cart (<span id="cartCount">0</span>)</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero"><div class="hero-inner">
+      <div class="reveal">
+        <div class="eyebrow">Made for campus life</div>
+        <h1>Everyday essentials. One easy stop.</h1>
+        <p>Find the little things that make student life simpler — from study must-haves to daily carry essentials.</p>
+        <a class="primary hero-link" href="#shop">Explore the shop</a>
+      </div>
+      <div class="hero-art reveal"><div class="hero-bag" aria-label="Shopping bag">🛍️</div></div>
+    </div></section>
+
+    <section class="section" id="shop">
+      <div class="section-head"><div>
+        <div class="eyebrow">The collection</div>
+        <h2>Shop student essentials</h2>
+        <p>Useful picks for class, study sessions, and everything in between.</p>
+      </div></div>
+      <div class="tools">
+        <input class="search" id="search" type="search" placeholder="Search products..." aria-label="Search products">
+        <div id="filters" class="filters"></div>
+      </div>
+      <div class="grid" id="products"></div>
+    </section>
+
+    <section class="about" id="about"><div class="about-inner">
+      <div class="reveal">
+        <div class="eyebrow">Why Campus Cart</div>
+        <h2>Campus life, made a little easier.</h2>
+        <p>A clean, convenient place to find everyday student essentials. Browse the collection, add what you need, and keep moving through your day.</p>
+      </div>
+      <div class="perks reveal">
+        <div class="perk"><div>📚</div><b>Study-ready</b><span>Practical picks for class and study.</span></div>
+        <div class="perk"><div>🎒</div><b>Everyday useful</b><span>Essentials for life on the go.</span></div>
+        <div class="perk"><div>✨</div><b>Simple shopping</b><span>Easy browsing and a tidy cart.</span></div>
+        <div class="perk"><div>💙</div><b>Student focused</b><span>Designed with campus life in mind.</span></div>
+      </div>
+    </div></section>
+  </main>
+
+  <section class="app-view" id="sellerView" hidden>
+    <div class="app-view-head"><div><div class="eyebrow">Seller center</div><h2>My product dashboard</h2><p>Manage the products listed under your seller account.</p></div><button class="secondary-btn" id="backHomeFromSeller">Back to shop</button></div>
+    <div class="dashboard-stats" id="sellerStats"></div>
+    <form class="seller-form" id="productForm">
+      <h3 id="productFormTitle">Add a product</h3>
+      <input type="hidden" id="editProductId">
+      <div class="form-grid">
+        <label>Product name<input id="productName" required maxlength="90" placeholder="e.g. Scientific Calculator"></label>
+        <label>Category<select id="productCategory" required><option>Books</option><option>Gadgets</option><option>School Supplies</option><option>Clothing</option><option>Accessories</option></select></label>
+        <label>Price (₱)<input id="productPrice" type="number" min="1" step="0.01" required placeholder="250"></label>
+        <label>Photo URL (optional)<input id="productImage" type="url" placeholder="https://..."></label>
+        <label class="wide">Description<textarea id="productDescription" rows="3" maxlength="1000" placeholder="Describe your product..." required></textarea></label>
+      </div>
+      <div class="form-actions"><button class="primary" type="submit" id="saveProductBtn">Save product</button><button class="secondary-btn" type="button" id="cancelEditProduct" hidden>Cancel edit</button></div>
+      <p class="form-note" id="sellerFormNote">Products are saved to your Firebase Firestore database.</p>
+    </form>
+    <h3 class="subheading">My listed products</h3><div class="seller-products" id="sellerProducts"><p class="empty">Log in as a seller to manage products.</p></div>
+  </section>
+
+  <section class="app-view" id="messagesView" hidden>
+    <div class="app-view-head"><div><div class="eyebrow">CampusCart inbox</div><h2>Your messages</h2><p>Talk directly with buyers and sellers about products.</p></div><button class="secondary-btn" id="backHomeFromMessages">Back to shop</button></div>
+    <div class="messaging-layout"><aside class="conversation-list"><h3>Conversations</h3><div id="conversationList"><p class="empty">Log in to view your conversations.</p></div></aside><div class="chat-panel"><div class="chat-heading" id="chatHeading">Select a conversation</div><div class="chat-messages" id="chatMessages"><p class="empty">Your messages will appear here.</p></div><form class="chat-compose" id="messageForm"><input id="messageInput" maxlength="2000" placeholder="Write a message..." autocomplete="off" disabled><button class="primary" type="submit" disabled id="sendMessageBtn">Send</button></form></div></div>
+  </section>
+
+  <footer><div class="footer-inner">
+    <b>CAMPUS CART</b><span>Student essentials, made simple.</span>
+    <span>© <span id="year"></span> Campus Cart</span>
+  </div></footer>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer" aria-label="Shopping cart">
+    <div class="drawer-head"><h2>Your cart</h2><button class="close" id="closeCart" aria-label="Close cart">×</button></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-foot">
+      <div class="total"><span>Total</span><span id="cartTotal">₱0.00</span></div>
+      <button class="primary checkout" id="checkout">Continue to checkout</button>
+      <p class="demo-note">Demo storefront: checkout and payment processing are not connected.</p>
+    </div>
+  </aside>
+  <div class="toast" id="toast">Added to your cart</div>
+
+  <div class="product-modal" id="productModal" aria-hidden="true">
+    <div class="product-modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="closeProductModal" aria-label="Close product details">×</button>
+      <div id="modalContent" class="modal-content"></div>
+    </div>
+  </div>
+
+  <div class="auth-backdrop" id="authBackdrop" hidden>
+    <section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" id="closeAuth" aria-label="Close">×</button>
+      <div class="eyebrow">Welcome to CampusCart</div><h2 id="authTitle">Login to your account</h2>
+      <p class="auth-intro">Use your account to message sellers and manage your products.</p>
+      <form id="authForm">
+        <label id="authNameWrap" hidden>Full name<input id="authName" maxlength="80" placeholder="Your name"></label>
+        <label>Email address<input id="authEmail" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+        <label>Password<input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></label>
+        <label id="authRoleWrap" hidden>Account type<select id="authRole"><option value="buyer">Buyer / Student</option><option value="seller">Seller</option></select></label>
+        <button class="primary auth-submit" type="submit" id="authSubmit">Login</button>
+      </form>
+      <p class="auth-switch" id="authSwitch">No account yet? <button type="button" id="switchAuthMode">Register</button></p>
+      <p class="form-note" id="authNote">Firebase must be configured before accounts can be created.</p>
+    </section>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
