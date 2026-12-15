@@ -201,19 +201,6 @@ function closeAuth() {
   $("authBackdrop").hidden = true;
 }
 
-
-function closeAuth() { $("authBackdrop").hidden = true; }
-function updateAuthForm() {
-  const registering = authMode === "register";
-  $("authTitle").textContent = registering ? "Create your account" : "Login to your account";
-  $("authSubmit").textContent = registering ? "Create account" : "Login";
-  $("authNameWrap").hidden = !registering; $("authRoleWrap").hidden = !registering;
-  $("authName").required = registering; $("authRole").required = registering;
-  $("authPassword").autocomplete = registering ? "new-password" : "current-password";
-  $("authSwitch").innerHTML = registering ? 'Already registered? <button type="button" id="switchAuthMode">Login</button>' : 'No account yet? <button type="button" id="switchAuthMode">Register</button>';
-  $("switchAuthMode").addEventListener("click", () => { authMode = registering ? "login" : "register"; updateAuthForm(); });
-}
-
 async function handleAuthSubmit(event) {
   event.preventDefault();
 
