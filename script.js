@@ -20,6 +20,9 @@ function firebaseReady() {
 }
 function safeText(value) { return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[char])); }
 function allProducts() { return [...liveProducts]; }
+function findProduct(id) {
+  return allProducts().find(product => String(product.id) === String(id));
+}
 function renderFilters() {
   const categories = ["All", ...new Set(allProducts().map(product => product.category).filter(Boolean))];
   filtersElement.innerHTML = categories.map(category => `<button class="filter ${activeCategory === category ? "active" : ""}" data-category="${safeText(category)}">${safeText(category)}</button>`).join("");
