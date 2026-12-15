@@ -77,7 +77,12 @@ async function openProductDetails(id) {
     }
   }
 
-  const sellerName = seller?.name || "Seller information unavailable";
+ <div class="seller-byline">
+  <strong>Seller Information</strong>
+  <p>Name: ${safeText(seller?.name || "Unavailable")}</p>
+  <p>Program: ${safeText(seller?.program || "Not provided")}</p>
+  <p>Section: ${safeText(seller?.section || "Not provided")}</p>
+</div>
 
   const canMessage =
     seller &&
@@ -162,8 +167,42 @@ function showView(view) {
   if (view === "messages") loadConversations();
 }
 function openAuth(mode = "login") {
-  authMode = mode; updateAuthForm(); $("authBackdrop").hidden = false; $("authNote").textContent = firebaseReady() ? "Your account is securely managed by Firebase Authentication." : "Firebase is not configured yet. Add your Firebase web app settings in firebase-config.js.";
+  
+function updateAuthForm() {
+  const registering = authMode === "register";
+
+  $("authTitle").textContent = registering
+    ? "Create your account"
+    : "Login to your account";
+
+  $("authSubmit").textContent = registering
+    ? "Create account"
+    : "Login";
+
+  $("authNameWrap").hidden = !registering;
+  $("authProgramWrap").hidden = !registering;
+  $("authSectionWrap").hidden = !registering;
+  $("authRoleWrap").hidden = !registering;
+
+  $("authName").required = registering;
+  $("authProgram").required = registering;
+  $("authSection").required = registering;
+  $("authRole").required = registering;
+
+  $("authPassword").autocomplete = registering
+    ? "new-password"
+    : "current-password";
+
+  $("authSwitch").innerHTML = registering
+    ? 'Already registered? <button type="button" id="switchAuthMode">Login</button>'
+    : 'No account yet? <button type="button" id="switchAuthMode">Register</button>';
+
+  $("switchAuthMode").addEventListener("click", () => {
+    authMode = registering ? "login" : "register";
+    updateAuthForm();
+  });
 }
+
 function closeAuth() { $("authBackdrop").hidden = true; }
 function updateAuthForm() {
   const registering = authMode === "register";
@@ -175,21 +214,58 @@ function updateAuthForm() {
   $("authSwitch").innerHTML = registering ? 'Already registered? <button type="button" id="switchAuthMode">Login</button>' : 'No account yet? <button type="button" id="switchAuthMode">Register</button>';
   $("switchAuthMode").addEventListener("click", () => { authMode = registering ? "login" : "register"; updateAuthForm(); });
 }
+
 async function handleAuthSubmit(event) {
-  event.preventDefault(); if (!firebaseReady()) { showNotice("Add your Firebase configuration first."); return; }
-  const email = $("authEmail").value.trim(), password = $("authPassword").value;
+  event.preventDefault();
+
+  if (!firebaseReady()) {
+    showNotice("Add your Firebase configuration first.");
+    return;
+  }
+
+  const email = $("authEmail").value.trim();
+  const password = $("authPassword").value;
+
   $("authSubmit").disabled = true;
+
   try {
     if (authMode === "register") {
-      const name = $("authName").value.trim(), role = $("authRole").value;
-      const credential = await ccAuth.createUserWithEmailAndPassword(email, password);
-      await ccDb.collection("users").doc(credential.user.uid).set({ uid: credential.user.uid, name, email, role, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      const name = $("authName").value.trim();
+      const program = $("authProgram").value.trim();
+      const section = $("authSection").value.trim();
+      const role = $("authRole").value;
+
+      const credential = await ccAuth.createUserWithEmailAndPassword(
+        email,
+        password
+      );
+
+      await ccDb.collection("users").doc(credential.user.uid).set({
+        uid: credential.user.uid,
+        name,
+        program,
+        section,
+        email,
+        role,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
       showNotice("Account created successfully.");
-    } else { await ccAuth.signInWithEmailAndPassword(email, password); showNotice("Welcome back!"); }
-    closeAuth(); $("authForm").reset();
-  } catch (error) { $("authNote").textContent = authErrorMessage(error); }
-  finally { $("authSubmit").disabled = false; }
+    } else {
+      await ccAuth.signInWithEmailAndPassword(email, password);
+      showNotice("Welcome back!");
+    }
+
+    closeAuth();
+    $("authForm").reset();
+
+  } catch (error) {
+    $("authNote").textContent = authErrorMessage(error);
+  } finally {
+    $("authSubmit").disabled = false;
+  }
 }
+
 function authErrorMessage(error) {
   const messages = {"auth/email-already-in-use":"This email is already registered.","auth/invalid-email":"Please enter a valid email address.","auth/weak-password":"Use a stronger password with at least 6 characters.","auth/user-not-found":"No account was found for this email.","auth/wrong-password":"Incorrect email or password.","auth/invalid-credential":"Incorrect email or password.","auth/too-many-requests":"Too many attempts. Please try again later."};
   return messages[error.code] || error.message || "Something went wrong. Please try again.";
