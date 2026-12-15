@@ -120,19 +120,6 @@ async function openProductDetails(id) {
   }
 }
 
-
-  if ($("messageSellerBtn")) {
-    $("messageSellerBtn").addEventListener("click", async () => {
-      await startConversation({
-        ...product,
-        ownerName: sellerName
-      });
-
-      closeProductDetails();
-    });
-  }
-}
-
 function closeProductDetails() { productModal.classList.remove("active"); productModal.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; }
 function addToCart(id) { const product = findProduct(id); if (!product) return; cart[id] = (cart[id] || 0) + 1; renderCart(); showNotice("Added to your cart"); }
 function renderCart() {
