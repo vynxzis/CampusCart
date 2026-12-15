@@ -54,7 +54,7 @@ function renderProducts() {
     openProductDetails(id);
   });
 });
-
+}
 
 async function openProductDetails(id) {
   const product = findProduct(id);
