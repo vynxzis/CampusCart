@@ -122,15 +122,65 @@ async function openProductDetails(id) {
 
 function closeProductDetails() { productModal.classList.remove("active"); productModal.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; }
 function addToCart(id) { const product = findProduct(id); if (!product) return; cart[id] = (cart[id] || 0) + 1; renderCart(); showNotice("Added to your cart"); }
+
 function renderCart() {
   const entries = Object.entries(cart).filter(([, qty]) => qty > 0);
-  $("cartCount").textContent = entries.reduce((sum, [, qty]) => sum + qty, 0);
+
+  $("cartCount").textContent = entries.reduce(
+    (sum, [, qty]) => sum + qty,
+    0
+  );
+
   const cartItems = $("cartItems");
-  cartItems.innerHTML = entries.length ? entries.map(([id, qty]) => { const p = findProduct(id); if (!p) return ""; return `<div class="cart-row"><img class="cart-thumb" src="${safeText(p.image || "https://placehold.co/100x100")}" alt=""><div class="cart-row-info"><b>${safeText(p.name)}</b><small>${peso(Number(p.price))} each</small></div><div class="qty"><button data-dec="${safeText(id)}">−</button><span>${qty}</span><button data-inc="${safeText(id)}">+</button></div></div>`; }).join("") : '<p class="empty">Your cart is empty.</p>';
-  const total = entries.reduce((sum, [id, qty]) => { const p = findProduct(id); return sum + (p ? Number(p.price) * qty : 0); }, 0); $("cartTotal").textContent = peso(total);
-  cartItems.querySelectorAll("[data-dec]").forEach(btn => btn.addEventListener("click", () => { const id = btn.dataset.dec; cart[id]--; if (cart[id] <= 0) delete cart[id]; renderCart(); }));
-  cartItems.querySelectorAll("[data-inc]").forEach(btn => btn.addEventListener("click", () => { cart[btn.dataset.inc]++; renderCart(); }));
+
+  cartItems.innerHTML = entries.length
+    ? entries.map(([id, qty]) => {
+        const p = findProduct(id);
+        if (!p) return "";
+
+        return `
+          <div class="cart-row">
+            <img class="cart-thumb" src="${safeText(p.image || "https://placehold.co/100x100")}" alt="">
+            <div class="cart-row-info">
+              <b>${safeText(p.name)}</b>
+              <small>${peso(Number(p.price))} each</small>
+            </div>
+            <div class="qty">
+              <button data-dec="${safeText(id)}">−</button>
+              <span>${qty}</span>
+              <button data-inc="${safeText(id)}">+</button>
+            </div>
+          </div>
+        `;
+      }).join("")
+    : '<p class="empty">Your cart is empty.</p>';
+
+  const total = entries.reduce((sum, [id, qty]) => {
+    const p = findProduct(id);
+    return sum + (p ? Number(p.price) * qty : 0);
+  }, 0);
+
+  $("cartTotal").textContent = peso(total);
+
+  cartItems.querySelectorAll("[data-dec]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.dec;
+      cart[id]--;
+
+      if (cart[id] <= 0) delete cart[id];
+
+      renderCart();
+    });
+  });
+
+  cartItems.querySelectorAll("[data-inc]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      cart[btn.dataset.inc]++;
+      renderCart();
+    });
+  });
 }
+
 function openCart() { drawer.classList.add("open"); overlay.classList.add("open"); }
 function closeCart() { drawer.classList.remove("open"); overlay.classList.remove("open"); }
 function showView(view) {
