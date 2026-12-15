@@ -1,21 +1,19 @@
-// 1) Replace these values with your Firebase project's Web App configuration.
-// Firebase Console > Project settings > General > Your apps > Web app.
-window.CAMPUSCART_FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBF3-_OfpJv-3Zjsj2fiAiX_IfxHThjMcA",
+  authDomain: "campuscart-2f755.firebaseapp.com",
+  databaseURL: "https://campuscart-2f755-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "campuscart-2f755",
+  storageBucket: "campuscart-2f755.firebasestorage.app",
+  messagingSenderId: "442258562680",
+  appId: "1:442258562680:web:acacf14601fe97fb14d78d",
+  measurementId: "G-Z3ZWEZ072Q"
 };
 
-const cfg = window.CAMPUSCART_FIREBASE_CONFIG;
-window.campusCartFirebaseReady = Boolean(
-  cfg && cfg.apiKey && cfg.apiKey !== "YOUR_API_KEY" &&
-  cfg.projectId && cfg.projectId !== "YOUR_PROJECT_ID"
-);
-if (window.campusCartFirebaseReady) {
-  firebase.initializeApp(cfg);
-  window.ccAuth = firebase.auth();
-  window.ccDb = firebase.firestore();
-}
+const app = initializeApp(firebaseConfig);
+
+export const auth = getAuth(app);
+export const db = getFirestore(app);
