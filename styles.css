@@ -186,22 +186,6 @@ header {
   box-shadow: 0 12px 30px rgba(76,25,67,.12);
 }
 
-.hero-art::before, .hero-art::after {
-  content: "1,000+\A Active Listings";
-  white-space: pre-line;
-  display: grid;
-  align-content: center;
-  padding: 18px;
-  border-radius: 13px;
-  color: #22232b;
-  background: rgba(255,255,255,.94);
-  font-weight: 800;
-  font-size: 23px;
-  box-shadow: 0 8px 20px rgba(0,0,0,.08);
-}
-
-.hero-art::after { content: "5,000+\A Students"; }
-
 .section {
   max-width: 1240px;
   margin: auto;
