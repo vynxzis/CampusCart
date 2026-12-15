@@ -1,6 +1,3 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBF3-_OfpJv-3Zjsj2fiAiX_IfxHThjMcA",
@@ -13,7 +10,8 @@ const firebaseConfig = {
   measurementId: "G-Z3ZWEZ072Q"
 };
 
-const app = initializeApp(firebaseConfig);
+firebase.initializeApp(firebaseConfig);
 
-export const auth = getAuth(app);
-export const db = getFirestore(app);
+window.ccAuth = firebase.auth();
+window.ccDb = firebase.firestore();
+window.campusCartFirebaseReady = true;
